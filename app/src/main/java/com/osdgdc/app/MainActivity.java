@@ -1,7 +1,6 @@
 package com.osdgdc.app;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -23,292 +22,315 @@ import java.util.Random;
 
 public class MainActivity extends Activity {
 
-    LinearLayout root, content;
-    int bg = Color.rgb(9, 12, 20);
-    int card = Color.rgb(21, 27, 40);
-    int accent = Color.rgb(0, 235, 190);
-    int white = Color.WHITE;
-    int gray = Color.rgb(160, 174, 195);
+    LinearLayout المحتوى;
+    int الخلفية = Color.rgb(10, 13, 22);
+    int البطاقة = Color.rgb(24, 30, 43);
+    int اللون = Color.rgb(0, 220, 180);
+    int الأبيض = Color.WHITE;
+    int الرمادي = Color.rgb(170, 180, 195);
 
-    Handler handler = new Handler(Looper.getMainLooper());
-    JSONObject catalog;
-    boolean loading = false;
+    Handler معالج = new Handler(Looper.getMainLooper());
+    JSONObject الفهرس;
+    boolean جاري_الجلب = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        home();
+        الرئيسية();
     }
 
-    GradientDrawable gradient(int c1, int c2, int radius) {
+    GradientDrawable تدرج(int لون1, int لون2, int نصف) {
         GradientDrawable d = new GradientDrawable(
                 GradientDrawable.Orientation.TL_BR,
-                new int[]{c1, c2});
-        d.setCornerRadius(radius);
+                new int[]{لون1, لون2});
+        d.setCornerRadius(نصف);
         return d;
     }
 
-    GradientDrawable solid(int color, int radius) {
+    GradientDrawable خلفية(int لون, int نصف) {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(radius);
+        d.setColor(لون);
+        d.setCornerRadius(نصف);
         return d;
     }
 
-    TextView text(String value, int size,
-                  int color, boolean bold) {
+    TextView نص(String القيمة, int الحجم,
+                 int اللون, boolean عريض) {
         TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        t.setText(القيمة);
+        t.setTextSize(الحجم);
+        t.setTextColor(اللون);
+        if (عريض) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
     }
 
-    LinearLayout vertical() {
+    LinearLayout عمودي() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
         return l;
     }
 
-    void animateView(View v, int delay) {
+    void حركة(View v, int تأخير) {
         v.setAlpha(0f);
         v.setTranslationY(25f);
         v.animate().alpha(1f).translationY(0f)
-                .setDuration(350).setStartDelay(delay).start();
+                .setDuration(350).setStartDelay(تأخير).start();
     }
 
-    void base(String subtitle) {
-        root = vertical();
+    void أساس(String العنوان) {
+
+        LinearLayout root = عمودي();
         root.setPadding(22, 24, 22, 15);
-        root.setBackgroundColor(bg);
+        root.setBackgroundColor(الخلفية);
 
         LinearLayout header = new LinearLayout(this);
         header.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView logo = text("O", 28, accent, true);
+        TextView logo = نص("O", 28, اللون, true);
         logo.setGravity(Gravity.CENTER);
-        logo.setBackground(gradient(
+        logo.setBackground(تدرج(
                 Color.rgb(0, 120, 115),
                 Color.rgb(15, 45, 65), 18));
 
         header.addView(logo, new LinearLayout.LayoutParams(52, 52));
 
-        LinearLayout branding = vertical();
+        LinearLayout branding = عمودي();
         branding.setPadding(15, 0, 0, 0);
-        branding.addView(text("OSdgdc", 23, white, true));
-        branding.addView(text("MOBILE WORKSPACE", 11, accent, true));
+        branding.addView(نص("OSdgdc", 23, الأبيض, true));
+        branding.addView(نص("مساحة العمل المحمولة", 12, اللون, true));
         header.addView(branding);
 
         root.addView(header);
 
-        TextView sub = text(subtitle, 15, gray, false);
-        sub.setPadding(0, 22, 0, 18);
-        root.addView(sub);
+        TextView العنوان = نص(العنوان, 16, الرمادي, false);
+        العنوان.setPadding(0, 22, 0, 18);
+        root.addView(العنوان);
 
         ScrollView scroll = new ScrollView(this);
-        content = vertical();
-        scroll.addView(content);
+        المحتوى = عمودي();
+        scroll.addView(المحتوى);
 
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        TextView footer = text("OSdgdc / MOBILE SYSTEM", 11, gray, false);
+        TextView footer = نص("OSdgdc • النظام المحمول", 11, الرمادي, false);
         footer.setGravity(Gravity.CENTER);
         footer.setPadding(0, 20, 0, 10);
         root.addView(footer);
 
         setContentView(root);
 
-        animateView(header, 0);
-        animateView(sub, 100);
+        حركة(header, 0);
+        حركة(العنوان, 100);
     }
 
-    void card(String title, String desc,
-              String icon, Runnable action) {
-        LinearLayout box = vertical();
+    void بطاقة(String العنوان, String الوصف,
+               String الرمز, Runnable العمل) {
+
+        LinearLayout box = عمودي();
         box.setPadding(20, 20, 20, 20);
-        box.setBackground(gradient(
+
+        box.setBackground(تدرج(
                 Color.rgb(25, 34, 48),
                 Color.rgb(15, 20, 30), 25));
 
-        TextView symbol = text(icon, 25, accent, true);
+        TextView symbol = نص(الرمز, 25, اللون, true);
         symbol.setGravity(Gravity.CENTER);
-        symbol.setBackground(solid(Color.rgb(31, 49, 65), 17));
+        symbol.setBackground(خلفية(Color.rgb(31, 49, 65), 17));
 
         box.addView(symbol, new LinearLayout.LayoutParams(55, 55));
 
-        TextView name = text(title, 19, white, true);
+        TextView name = نص(العنوان, 19, الأبيض, true);
         name.setPadding(0, 17, 0, 7);
         box.addView(name);
 
-        box.addView(text(desc, 14, gray, false));
+        box.addView(نص(الوصف, 14, الرمادي, false));
 
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        LinearLayout.LayoutParams p =
+                new LinearLayout.LayoutParams(-1, -2);
+
         p.setMargins(0, 0, 0, 15);
-        content.addView(box, p);
+        المحتوى.addView(box, p);
 
-        animateView(box, 120 + content.getChildCount() * 40);
+        حركة(box, 100 + المحتوى.getChildCount() * 40);
 
         box.setOnClickListener(v -> {
             v.animate().scaleX(0.97f).scaleY(0.97f)
                     .setDuration(80).withEndAction(() -> {
                         v.animate().scaleX(1f).scaleY(1f)
                                 .setDuration(100).start();
-                        action.run();
+                        العمل.run();
                     }).start();
         });
     }
 
-    void button(String label, Runnable action) {
-        TextView b = text(label, 16, white, true);
+    void زر(String القيمة, Runnable العمل) {
+        TextView b = نص(القيمة, 16, الأبيض, true);
         b.setGravity(Gravity.CENTER);
         b.setPadding(18, 18, 18, 18);
-        b.setBackground(gradient(
+        b.setBackground(تدرج(
                 Color.rgb(0, 120, 110),
                 Color.rgb(15, 55, 75), 20));
 
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.setMargins(0, 0, 0, 15);
-        content.addView(b, p);
+        LinearLayout.LayoutParams p =
+                new LinearLayout.LayoutParams(-1, -2);
 
-        b.setOnClickListener(v -> action.run());
+        p.setMargins(0, 0, 0, 15);
+        المحتوى.addView(b, p);
+
+        b.setOnClickListener(v -> العمل.run());
+        حركة(b, 100);
     }
 
-    void home() {
-        base("Dashboard / Home");
+    void الرئيسية() {
 
-        LinearLayout hero = vertical();
+        أساس("لوحة التحكم");
+
+        LinearLayout hero = عمودي();
         hero.setPadding(22, 25, 22, 25);
-        hero.setBackground(gradient(
+
+        hero.setBackground(تدرج(
                 Color.rgb(0, 100, 100),
                 Color.rgb(19, 29, 48), 28));
 
-        hero.addView(text("WELCOME", 12, accent, true));
-        TextView ht = text("Your workspace.", 27, white, true);
+        hero.addView(نص("أهلاً بك", 13, اللون, true));
+
+        TextView ht = نص("مساحة عملك", 27, الأبيض, true);
         ht.setPadding(0, 12, 0, 10);
         hero.addView(ht);
 
-        hero.addView(text(
-                "Tools, projects and API discovery.",
+        hero.addView(نص(
+                "الأدوات والمشاريع واكتشاف واجهات API",
                 14, Color.rgb(220, 230, 240), false));
 
-        content.addView(hero);
-        animateView(hero, 150);
+        المحتوى.addView(hero);
+        حركة(hero, 150);
 
-        card("API Explorer",
-                "Discover real API specifications randomly",
-                "⌘", () -> apiExplorer());
+        بطاقة("مستكشف واجهات API",
+                "اكتشاف مواصفات حقيقية عشوائياً",
+                "⌘", () -> المستكشف());
 
-        card("Tools",
-                "Explore available tools",
-                "⚙", () -> tools());
+        بطاقة("الأدوات",
+                "عرض الأدوات المتاحة",
+                "⚙", () -> الأدوات());
 
-        card("Projects",
-                "Workspace projects",
-                "▣", () -> projects());
+        بطاقة("المشاريع",
+                "مساحة المشاريع",
+                "▣", () -> المشاريع());
 
-        card("Settings",
-                "Application preferences",
-                "☰", () -> settings());
+        بطاقة("الإعدادات",
+                "إعدادات التطبيق",
+                "☰", () -> الإعدادات());
 
-        card("About",
-                "Application information",
-                "ⓘ", () -> about());
+        بطاقة("حول التطبيق",
+                "معلومات التطبيق",
+                "ⓘ", () -> حول());
     }
 
-    void apiExplorer() {
-        base("Random API Explorer");
+    void المستكشف() {
 
-        TextView info = text(
-                "Fetch a real API specification "
-                + "from the public directory.",
-                15, gray, false);
+        أساس("مستكشف واجهات API");
 
-        info.setPadding(0, 0, 0, 20);
-        content.addView(info);
+        المحتوى.addView(نص(
+                "يجلب مواصفات حقيقية من دليل عام ويختار واحدة عشوائياً.",
+                15, الرمادي, false));
 
-        button("GET RANDOM API", () -> randomAPI());
+        زر("جلب API عشوائية", () -> جلب());
 
-        card("Source",
-                "APIs.guru public directory",
-                "🌐", () -> msg("APIs.guru"));
+        بطاقة("مصدر البيانات",
+                "دليل APIs.guru العام",
+                "🌐", () -> رسالة("دليل APIs.guru"));
 
-        card("Home",
-                "Return to dashboard",
-                "⌂", () -> home());
+        بطاقة("الرئيسية",
+                "العودة إلى لوحة التحكم",
+                "⌂", () -> الرئيسية());
     }
 
-    void randomAPI() {
-        if (loading) {
-            msg("Please wait...");
+    void جلب() {
+
+        if (جاري_الجلب) {
+            رسالة("انتظر حتى يكتمل الجلب");
             return;
         }
 
-        loading = true;
-        base("Fetching a real API");
+        جاري_الجلب = true;
+        أساس("جارٍ جلب البيانات");
 
-        TextView progress = text(
-                "Downloading directory and choosing an API...",
-                15, accent, false);
-
-        content.addView(progress);
+        المحتوى.addView(نص(
+                "جارٍ تحميل الفهرس واختيار API...",
+                15, اللون, false));
 
         new Thread(() -> {
+
             try {
-                if (catalog == null) {
-                    catalog = getJSON(
+
+                if (الفهرس == null) {
+                    الفهرس = جلبJSON(
                             "https://api.apis.guru/v2/list.json");
                 }
 
-                ArrayList<String> keys = new ArrayList<>();
-                java.util.Iterator<String> it = catalog.keys();
+                ArrayList<String> المفاتيح = new ArrayList<>();
 
-                while (it.hasNext()) keys.add(it.next());
+                java.util.Iterator<String> it = الفهرس.keys();
 
-                if (keys.isEmpty()) throw new Exception("Empty catalog");
+                while (it.hasNext()) {
+                    المفاتيح.add(it.next());
+                }
 
-                String provider = keys.get(
-                        new Random().nextInt(keys.size()));
+                if (المفاتيح.isEmpty())
+                    throw new Exception("الفهرس فارغ");
 
-                JSONObject entry = catalog.getJSONObject(provider);
+                String المزود = المفاتيح.get(
+                        new Random().nextInt(المفاتيح.size()));
+
+                JSONObject entry = الفهرس.getJSONObject(المزود);
                 JSONObject versions = entry.getJSONObject("versions");
 
                 String preferred = entry.optString("preferred");
+
                 JSONObject version;
 
-                if (!preferred.isEmpty() && versions.has(preferred)) {
+                if (!preferred.isEmpty()
+                        && versions.has(preferred)) {
+
                     version = versions.getJSONObject(preferred);
+
                 } else {
+
                     java.util.Iterator<String> vi = versions.keys();
-                    if (!vi.hasNext()) throw new Exception("No versions");
+
+                    if (!vi.hasNext())
+                        throw new Exception("لا توجد نسخ");
+
                     version = versions.getJSONObject(vi.next());
                 }
 
                 String specURL = version.optString("swaggerUrl");
 
-                if (specURL.isEmpty()) {
-                    throw new Exception("No specification URL");
-                }
+                if (specURL.isEmpty())
+                    throw new Exception("الرابط غير متوفر");
 
-                JSONObject spec = getJSON(specURL);
+                JSONObject spec = جلبJSON(specURL);
+
                 JSONObject inf = spec.optJSONObject("info");
 
                 String name = inf != null
-                        ? inf.optString("title", provider)
-                        : provider;
+                        ? inf.optString("title", المزود)
+                        : المزود;
 
                 String description = inf != null
-                        ? inf.optString("description", "No description")
-                        : "No description";
+                        ? inf.optString("description", "لا يوجد وصف")
+                        : "لا يوجد وصف";
 
                 JSONObject paths = spec.optJSONObject("paths");
 
                 ArrayList<String> endpoints = new ArrayList<>();
 
                 if (paths != null) {
+
                     java.util.Iterator<String> pathKeys = paths.keys();
 
                     while (pathKeys.hasNext()) {
+
                         String path = pathKeys.next();
                         JSONObject pathObject = paths.optJSONObject(path);
 
@@ -320,6 +342,7 @@ public class MainActivity extends Activity {
                         };
 
                         for (String method : methods) {
+
                             if (pathObject.has(method)) {
                                 endpoints.add(
                                         method.toUpperCase() + "  " + path);
@@ -331,37 +354,51 @@ public class MainActivity extends Activity {
                 final String finalName = name;
                 final String finalDescription = description;
                 final String finalURL = specURL;
-                final String finalProvider = provider;
+                final String finalProvider = المزود;
                 final ArrayList<String> finalEndpoints = endpoints;
 
-                handler.post(() -> {
-                    loading = false;
-                    showAPI(finalName, finalDescription,
-                            finalProvider, finalURL, finalEndpoints);
+                معالج.post(() -> {
+                    جاري_الجلب = false;
+
+                    عرضAPI(
+                            finalName,
+                            finalDescription,
+                            finalProvider,
+                            finalURL,
+                            finalEndpoints);
                 });
 
             } catch (Exception e) {
-                handler.post(() -> {
-                    loading = false;
-                    base("API Explorer");
 
-                    TextView err = text(
-                            "Could not fetch the API. "
-                            + "Check your internet and try again.",
-                            15, Color.rgb(255, 150, 150), false);
+                String السبب = e.getClass().getSimpleName()
+                        + ": " + e.getMessage();
 
-                    content.addView(err);
+                معالج.post(() -> {
+                    جاري_الجلب = false;
+                    أساس("تعذّر الجلب");
 
-                    button("TRY AGAIN", () -> randomAPI());
-                    button("HOME", () -> home());
+                    المحتوى.addView(نص(
+                            "حدث خطأ أثناء جلب البيانات.",
+                            16, Color.rgb(255, 150, 150), true));
+
+                    المحتوى.addView(نص(
+                            السبب,
+                            13, الرمادي, false));
+
+                    زر("إعادة المحاولة", () -> جلب());
+                    زر("الرئيسية", () -> الرئيسية());
                 });
             }
+
         }).start();
     }
 
-    JSONObject getJSON(String address) throws Exception {
+    JSONObject جلبJSON(String address) throws Exception {
+
         URL url = new URL(address);
-        HttpURLConnection c = (HttpURLConnection) url.openConnection();
+
+        HttpURLConnection c =
+                (HttpURLConnection) url.openConnection();
 
         c.setRequestMethod("GET");
         c.setConnectTimeout(15000);
@@ -370,8 +407,16 @@ public class MainActivity extends Activity {
         c.setRequestProperty("User-Agent", "OSdgdc");
 
         try {
+
+            int code = c.getResponseCode();
+
+            if (code < 200 || code >= 300) {
+                throw new Exception("HTTP " + code);
+            }
+
             BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(c.getInputStream(), "UTF-8"));
+                    new InputStreamReader(
+                            c.getInputStream(), "UTF-8"));
 
             StringBuilder result = new StringBuilder();
             String line;
@@ -381,6 +426,7 @@ public class MainActivity extends Activity {
             }
 
             reader.close();
+
             return new JSONObject(result.toString());
 
         } finally {
@@ -388,36 +434,30 @@ public class MainActivity extends Activity {
         }
     }
 
-    void showAPI(String name, String description,
-                 String provider, String specURL,
-                 ArrayList<String> endpoints) {
+    void عرضAPI(String name, String description,
+                String provider, String specURL,
+                ArrayList<String> endpoints) {
 
-        base("API Result");
+        أساس("نتيجة API");
 
-        TextView nameView = text(name, 25, white, true);
+        TextView nameView = نص(name, 25, الأبيض, true);
         nameView.setPadding(0, 10, 0, 15);
-        content.addView(nameView);
+        المحتوى.addView(nameView);
 
-        TextView providerView = text(
-                "Provider: " + provider,
-                13, accent, false);
+        المحتوى.addView(نص(
+                "المزوّد: " + provider,
+                13, اللون, false));
 
-        content.addView(providerView);
-
-        TextView desc = text(
-                description, 15, gray, false);
-
+        TextView desc = نص(description, 15, الرمادي, false);
         desc.setPadding(0, 20, 0, 20);
-        content.addView(desc);
+        المحتوى.addView(desc);
 
-        TextView count = text(
-                "Discovered endpoints: " + endpoints.size(),
-                16, accent, true);
+        المحتوى.addView(نص(
+                "عدد المسارات المكتشفة: " + endpoints.size(),
+                16, اللون, true));
 
-        content.addView(count);
-
-        TextView endpointList = text("", 14, white, false);
-        endpointList.setPadding(0, 15, 0, 20);
+        TextView list = نص("", 14, الأبيض, false);
+        list.setPadding(0, 15, 0, 20);
 
         StringBuilder sb = new StringBuilder();
 
@@ -428,125 +468,128 @@ public class MainActivity extends Activity {
         }
 
         if (endpoints.size() > max) {
-            sb.append("More endpoints omitted from display...");
+            sb.append("تم اختصار القائمة للعرض.");
         }
 
         if (endpoints.isEmpty()) {
-            sb.append("No endpoints found in this specification.");
+            sb.append("لم يتم العثور على مسارات.");
         }
 
-        endpointList.setText(sb.toString());
-        content.addView(endpointList);
+        list.setText(sb.toString());
+        المحتوى.addView(list);
 
-        button("COPY SPECIFICATION URL",
-                () -> copy(specURL));
+        زر("نسخ رابط المواصفات", () -> نسخ(specURL));
 
-        button("RANDOM API AGAIN",
-                () -> randomAPI());
+        زر("جلب API عشوائية أخرى", () -> جلب());
 
-        button("HOME",
-                () -> home());
+        زر("الرئيسية", () -> الرئيسية());
 
-        TextView note = text(
-                "This displays the API specification. "
-                + "It does not execute requests against the "
-                + "listed API services.",
-                12, gray, false);
-
-        note.setPadding(0, 15, 0, 15);
-        content.addView(note);
+        المحتوى.addView(نص(
+                "يعرض التطبيق المواصفات المكتشفة "
+                + "ولا ينفذ طلبات على الخدمات.",
+                12, الرمادي, false));
     }
 
-    void copy(String value) {
+    void نسخ(String value) {
+
         android.content.ClipboardManager cm =
                 (android.content.ClipboardManager)
                 getSystemService(CLIPBOARD_SERVICE);
 
         cm.setPrimaryClip(
                 android.content.ClipData.newPlainText(
-                        "API specification URL", value));
+                        "رابط المواصفات", value));
 
-        msg("URL copied");
+        رسالة("تم نسخ الرابط");
     }
 
-    void tools() {
-        base("Tools");
+    void الأدوات() {
 
-        card("API Explorer",
-                "Random API catalog",
-                "⌘", () -> apiExplorer());
+        أساس("الأدوات");
 
-        card("System Information",
-                "Application information",
-                "◈", () -> systemInfo());
+        بطاقة("مستكشف واجهات API",
+                "جلب API عشوائية",
+                "⌘", () -> المستكشف());
 
-        card("Home",
-                "Return to dashboard",
-                "⌂", () -> home());
+        بطاقة("معلومات النظام",
+                "معلومات التطبيق",
+                "◈", () -> معلومات());
+
+        بطاقة("الرئيسية",
+                "العودة إلى لوحة التحكم",
+                "⌂", () -> الرئيسية());
     }
 
-    void systemInfo() {
-        base("System Information");
+    void معلومات() {
 
-        card("Package",
+        أساس("معلومات النظام");
+
+        بطاقة("الحزمة",
                 "com.osdgdc.app",
-                "▣", () -> msg("com.osdgdc.app"));
+                "▣", () -> رسالة("com.osdgdc.app"));
 
-        card("Platform",
-                "Android",
-                "◉", () -> msg("Android"));
+        بطاقة("النظام",
+                "أندرويد",
+                "◉", () -> رسالة("أندرويد"));
 
-        card("Home",
-                "Return to dashboard",
-                "⌂", () -> home());
+        بطاقة("الرئيسية",
+                "العودة إلى لوحة التحكم",
+                "⌂", () -> الرئيسية());
     }
 
-    void projects() {
-        base("Projects");
+    void المشاريع() {
 
-        card("Workspace",
-                "Workspace initialized",
-                "▣", () -> msg("Workspace"));
+        أساس("المشاريع");
 
-        card("Home",
-                "Return to dashboard",
-                "⌂", () -> home());
+        بطاقة("مساحة العمل",
+                "مساحة العمل جاهزة",
+                "▣", () -> رسالة("مساحة العمل"));
+
+        بطاقة("الرئيسية",
+                "العودة إلى لوحة التحكم",
+                "⌂", () -> الرئيسية());
     }
 
-    void settings() {
-        base("Settings");
+    void الإعدادات() {
 
-        card("Appearance",
-                "Dark appearance",
-                "◐", () -> msg("Dark theme"));
+        أساس("الإعدادات");
 
-        card("Home",
-                "Return to dashboard",
-                "⌂", () -> home());
+        بطاقة("المظهر",
+                "المظهر الداكن",
+                "◐", () -> رسالة("المظهر الداكن"));
+
+        بطاقة("الرئيسية",
+                "العودة إلى لوحة التحكم",
+                "⌂", () -> الرئيسية());
     }
 
-    void about() {
-        base("About");
+    void حول() {
 
-        TextView info = text(
-                "OSdgdc\\n\\nMobile Workspace\\n\\n"
-                + "Version 1.0\\nAndroid\\nJava",
-                16, white, false);
+        أساس("حول التطبيق");
 
-        content.addView(info);
+        TextView info = نص(
+                "OSdgdc\\n\\n"
+                + "مساحة العمل المحمولة\\n\\n"
+                + "الإصدار 1.0\\n"
+                + "أندرويد\\n"
+                + "جافا",
+                16, الأبيض, false);
 
-        card("Home",
-                "Return to dashboard",
-                "⌂", () -> home());
+        المحتوى.addView(info);
+
+        بطاقة("الرئيسية",
+                "العودة إلى لوحة التحكم",
+                "⌂", () -> الرئيسية());
     }
 
-    void msg(String value) {
+    void رسالة(String value) {
+
         Toast.makeText(this,
                 value, Toast.LENGTH_SHORT).show();
     }
 
     @Override
     public void onBackPressed() {
-        home();
+        الرئيسية();
     }
 }
